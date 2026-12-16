@@ -1,4 +1,4 @@
-# Ephemeral preview URL for Product Trio review
+# Ephemeral preview URL for review (optional; wire deploy:preview when useful)
 
 name: Preview
 on:

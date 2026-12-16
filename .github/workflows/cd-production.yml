@@ -1,4 +1,4 @@
-# Automated deploy to GitHub 'production' env
+# Automated deploy to GitHub 'production' environment
 
 name: CD Production
 on:
@@ -17,11 +17,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment:
-      name: production # Anchor for DORA Deployment Frequency & Lead Time metrics
+      name: production
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
       - run: mise run bootstrap
       - run: mise run build
-      - run: mise run deploy:prod # Canonical task name (mise.toml); see FRAMEWORK.md “Naming”
+      - run: mise run deploy:prod
       - run: mise run test:smoke

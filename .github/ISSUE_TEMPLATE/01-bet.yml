@@ -1,0 +1,56 @@
+name: "Bet / Task"
+description: "Capture and shape a small bet (problem → outcome → slice)."
+title: "Bet: <outcome or problem>"
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **miniCOVE bet.** Keep it small and real. Track the work here; put details in a `docs/bets/` note if helpful.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: "Who has the problem, in what situation, and what's painful/missing now? One sentence/paragraph. No solution yet."
+      placeholder: "When <who> tries to <do X>, they <pain> because <reason>."
+    validations:
+      required: true
+  - type: input
+    id: outcome-signal
+    attributes:
+      label: Outcome signal
+      description: "What should be better if this works? How will you tell?"
+      placeholder: "e.g. user can complete X in < 30s; error rate drops; manual step removed"
+    validations:
+      required: true
+  - type: dropdown
+    id: appetite
+    attributes:
+      label: Appetite (fixed time, scope bends)
+      options:
+        - "S — ≤2 days"
+        - "M — ≤1 week"
+        - "L — ≤2 weeks"
+    validations:
+      required: true
+  - type: textarea
+    id: slice
+    attributes:
+      label: Smallest slice
+      description: "The smallest vertical, user-visible slice to ship first. Also note what's NOT in this bet."
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Risks / unknowns
+      description: "Biggest unknowns (value, usability, feasibility, safety). How will you check the riskiest one cheaply?"
+  - type: checkboxes
+    id: readiness
+    attributes:
+      label: Ready to build
+      options:
+        - label: "Problem and outcome signal are clear enough"
+        - label: "Slice fits the appetite (or will be cut to fit)"
+        - label: "Risky/incomplete work will be behind a flag or guard"
+        - label: "Acceptance/spec test approach is clear"

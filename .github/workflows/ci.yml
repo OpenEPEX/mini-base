@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [main]
-  merge_group: # Required for GitHub Merge Queue speculative trains
+  merge_group: # Required for GitHub Merge Queue (optional)
 
 permissions:
   contents: read
@@ -12,11 +12,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      # 1. Fail immediately if a Stage 1–2 discovery/spike branch targets main
+      # 1. Fail immediately if a discovery/spike branch targets main
       - name: Block discovery/spike branches from merging to main
         if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'spike/') || startsWith(github.head_ref, 'discovery/'))
         run: |
-          echo "::error::'${{ github.head_ref }}' is a Stage 1–2 discovery/spike branch and cannot merge into main. Re-implement cleanly behind a feature flag on a short-lived delivery branch."
+          echo "::error::'${{ github.head_ref }}' is a discovery/spike branch and cannot merge into main. Re-implement cleanly as a small delivery slice."
           exit 1
 
       - uses: actions/checkout@v7
@@ -35,6 +35,6 @@ jobs:
           install: false
           args: --slow
 
-      # 5. Run full acceptance, contract, and coverage verification
+      # 5. Run full acceptance/contract verification
       - name: Run acceptance test suite
         run: mise run test:acceptance

@@ -1,39 +1,42 @@
-# Empirical Product Engineering eXperience (EPEX)
+# miniCOVE base
 
-Empirical Product Engineering eXperience (EPEX) is a Continuous Outcome & Value Engineering (COVE) framework.
-This repository defines the outline and layout for starting a new project.
+miniCOVE is a lightweight, solo-first framework for turning real problems into small, shipped, verified outcomes.
+This repository is its reference implementation / base template for starting a new project.
 
-Tech-agnostic base template designed to act as a common interface across any repository (Node, Python, Go, Rust, polyglot, etc.).
-The core design principle is simple:
+Tech-agnostic base: the fixed infrastructure stays the same across stacks (Node, Python, Go, Rust, polyglot, etc.); you plug in the project-specific tools.
 
-- **Fixed Infrastructure** (rarely touched per project): `.devcontainer/devcontainer.json`, `AGENTS.md`, and `.github/workflows/`.
-- **Project Adapter Layer** (where teams plug in their stack): `mise.toml` and `hk.pkl`.
-- Every repo built from this base exposes the exact same command contract (`bootstrap`, `check`, `check:full`, `fix`, `test`, `test:watch`, `test:acceptance`, `build`, `deploy:preview`, `deploy:prod`, `test:smoke`), so humans, AI agents, devcontainers, and CI never need to know which language or package manager sits underneath.
+- **Fixed infrastructure** (rarely touched per project): `.devcontainer/devcontainer.json`, `AGENTS.md`, and `.github/workflows/`.
+- **Project adapter layer** (per project): `mise.toml` and `hk.pkl`.
+- Every repo built from this base exposes the same command contract (`bootstrap`, `check`, `check:full`, `fix`, `test`, `test:watch`, `test:acceptance`, `build`, `deploy:preview`, `deploy:prod`, `test:smoke`), so humans, AI agents, devcontainers, and CI never need to know which language or package manager sits underneath.
 
 ## Opinionated choices
 
-- **`mise` + `hk` are the only interface.** Tool versions are pinned in `mise.toml`; quality gates live in `hk.pkl`. Stack commands (e.g. `pnpm …`, `pytest …`) belong inside `mise.toml` task definitions — never in docs, CI, or agent instructions ([Automation Substrate](FRAMEWORK.md#5-the-automation-substrate-mise--hk-why-they-fit-cove)).
-- **Trunk-Based Development.** `main` is the single always-deployable trunk; branches live <1–2 days and merge by squash-only (one PR = one atomic, revertible commit). `spike/*`/`discovery/*` branches never merge to `main` — they produce evidence that is re-implemented cleanly ([Git & GitHub Rules](FRAMEWORK.md#7-git--github-operating-rules-trunk-based-development)).
-- **Incomplete work hides behind feature flags** (OpenFeature-compatible provider chosen at instantiation), never behind long-lived branches. Removing a flag requires a PR linked to an ADR ([System of Record](FRAMEWORK.md#6-repository-as-system-of-record)).
-- **Appetite over estimates.** Bets are funded by fixed time — Small Batch ≤2 weeks or Big Bet 6 weeks — with scope shaped to fit, followed by Cooldown ([Stage 2 — Shaping](FRAMEWORK.md#stage-2--product-definition--risk-filtering-shaping), [Flow Governance](FRAMEWORK.md#8-flow-governance--cadence)). No story-point/velocity reporting.
-- **Tests are the human–AI contract, and must not be self-issued.** Customer-level acceptance/contract tests are protected and human-curated; they run as the CI gate (`test:acceptance`) ([AI Test Contract](FRAMEWORK.md#92-tests-are-the-humanai-contract--and-must-not-be-self-issued)).
-- **Check vs. fix separation.** `check`/`check:full` are read-only evidence; `fix` is a deliberate local mutation. CI never auto-fixes ([hk gates](FRAMEWORK.md#52-hk--quality-gates-as-code-in-two-profiles)).
-- **Progressive disclosure.** `FRAMEWORK.md` says *why* and *in what order*; `AGENTS.md` (kept short) says *how, in this repo, right now*; `docs/` holds boundaries, ADRs, PR/FAQs, and runbooks. Tool-specific rule files that duplicate `AGENTS.md` are prohibited ([System of Record](FRAMEWORK.md#6-repository-as-system-of-record)).
+- **`mise` + `hk` are the only interface.** Tool versions are pinned in `mise.toml`; quality gates live in `hk.pkl`. Stack commands (e.g. `pnpm …`, `pytest …`) belong inside `mise.toml` task definitions — never in docs, CI, or agent instructions ([Automation substrate](FRAMEWORK.md#44-the-automation-substrate-mise--hk)).
+- **Trunk-based, small, reversible.** `main` is always deployable; branches live hours to <2 days and merge by squash (one PR = one atomic, revertible commit). Spikes never merge as-is ([Working rules](FRAMEWORK.md#41-trunk-based-small-reversible)).
+- **Flags & previews when risky.** Use feature flags/config guards for incomplete or risky work; use preview deploys when UI/UX review matters. Not mandatory for every small, safe change ([Flags & previews](FRAMEWORK.md#42-feature-flags--previews-when-risky)).
+- **Appetite over estimates.** Pick a time box (`S` ≤2 days, `M` ≤1 week, `L` ≤2 weeks); scope bends, time doesn't ([The loop](FRAMEWORK.md#3-the-loop)).
+- **Tests are the contract, not self-certification.** Behaviour changes need deterministic tests. Acceptance/spec tests are spec-owned: lock them before implementation and don't let an agent rewrite them unless you explicitly ask and review the diff ([AI guardrails](FRAMEWORK.md#5-ai-guardrails-solo-real)).
+- **Check vs. fix separation.** `check`/`check:full` are read-only evidence; `fix` is a deliberate local mutation. CI never auto-fixes.
+- **Progressive disclosure.** `FRAMEWORK.md` = why/order; `AGENTS.md` = how here/now; `docs/` = boundaries, ADRs, bet notes. Don't duplicate rules across files.
 
-## Instantiating this template
+## Starting a project from this base
 
-This repo is COVE's reference implementation, not yet a "COVE-running" project. The fail-fast `test`/`build`/`deploy:*` tasks in `mise.toml` are intentional guardrails until a downstream repo defines its adapter ([mise contract](FRAMEWORK.md#51-mise--the-task--toolchain-contract)). Before calling an instantiated repo COVE-running, every item in [`docs/instantiation-checklist.md`](docs/instantiation-checklist.md) (Gate 0: [Instantiation](FRAMEWORK.md#13-instantiation-checklist-from-template-to-serious-development-work)) must pass with evidence.
+This repo is a template, not yet a project-specific "running" setup. The fail-fast `test`/`build`/`deploy:*` stubs in `mise.toml` are intentional until you define your adapter ([Instantiation checklist](docs/instantiation-checklist.md)).
+
+Quick start:
+1. `mise install && mise run bootstrap`
+2. Wire your stack in `mise.toml` + `hk.pkl` (replace stubs) and pass the [instantiation checklist](docs/instantiation-checklist.md).
+3. Capture a bet as a GitHub Issue, shape it (`docs/bets/`), ship a small slice.
 
 ## Documentation map
 
 | Path | Purpose |
 |---|---|
-| `FRAMEWORK.md` | COVE doctrine: principles, workflow state machine, rules, Definition of Done ([End-to-End Workflow](FRAMEWORK.md#3-end-to-end-workflow), [Instantiation](FRAMEWORK.md#13-instantiation-checklist-from-template-to-serious-development-work), [Definition of Done](FRAMEWORK.md#14-definitions-of-done)) |
-| `AGENTS.md` | Short, binding instructions for humans and agents in *this* repo |
-| `docs/architecture.md` | Module boundaries, bounded contexts, service contracts |
-| `docs/adr/` | Short Architecture Decision Records (+ process/template) |
-| `docs/pr_faq/` | Approved 1-page PR/FAQs for major bets (+ template) |
-| `docs/discovery/opportunity-solution-tree.md` | OST template: outcome → opportunities → solutions → tests |
-| `docs/workflow.md` | Board fields/statuses/WIP limits; COVE state machine extraction |
-| `docs/instantiation-checklist.md` | Gate 0 checklist for instantiating this template |
-| `.github/ISSUE_TEMPLATE/` | Pitch/PR-FAQ, assumption-test, and delivery-slice forms ([End-to-End Workflow](FRAMEWORK.md#3-end-to-end-workflow)) |
+| `FRAMEWORK.md` | miniCOVE doctrine: principles, loop, rules, Definition of Done |
+| `AGENTS.md` | Short, binding instructions for humans and agents in this repo |
+| `docs/architecture.md` | Module boundaries and contracts |
+| `docs/adr/` | Short Architecture Decision Records (+ template) |
+| `docs/bets/` | Bet notes (problem, outcome, appetite, slice, risks) |
+| `docs/instantiation-checklist.md` | Checklist for turning this template into a running project |
+| `.github/ISSUE_TEMPLATE/` | Bet/task issue form |
+| `.github/workflows/` | CI / preview / production workflows (via mise tasks) |

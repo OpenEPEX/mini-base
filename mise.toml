@@ -78,7 +78,7 @@ run = "echo 'ERROR: Define [tasks.build] in mise.toml' && exit 1"
 # TODO: Replace with build command, e.g. "pnpm run build" or "go build"
 
 [tasks."deploy:preview"]
-description = "Deploy ephemeral PR preview environment for Product Trio review"
+description = "Deploy ephemeral preview environment for review (optional)"
 run = "echo 'ERROR: Define [tasks.\"deploy:preview\"] in mise.toml' && exit 1"
 # TODO: Optional preview deployment
 
